@@ -1,0 +1,24 @@
+# Compiled Executables & Binaries
+*.exe
+*.out
+*.app
+*.dll
+*.so
+*.dylib
+
+# Compiled Object Files & Debug Symbols
+*.o
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.a
+
+# Personal Scratch Notes
+note.txt
+
+# OS-generated files
+Thumbs.db
+Desktop.ini
+.DS_Store
