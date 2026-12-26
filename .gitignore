@@ -22,3 +22,6 @@ note.txt
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Unfinished stuff
+/Source (Player vs AI)
