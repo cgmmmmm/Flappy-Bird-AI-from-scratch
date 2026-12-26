@@ -190,28 +190,28 @@ $$
 ### 1. Forward Pass
 
 * **$l = 0$ (Normalized Inputs):**
-  $$
-  \color{#58C4DD}{a^{(0)}} = \{\color{#58C4DD}{dy'}, \color{#58C4DD}{V'}, \color{#58C4DD}{dx'}\}
-  $$
-  $$
-  \color{#58C4DD}{dy'} = \frac{dy}{h}, \qquad \color{#58C4DD}{V'} = \frac{V}{V_{\max}}, \qquad \color{#58C4DD}{dx'} = \frac{dx}{w} \qquad \text{(Normalized)}
-  $$
+$$
+\color{#58C4DD}{a^{(0)}} = \{\color{#58C4DD}{dy'}, \color{#58C4DD}{V'}, \color{#58C4DD}{dx'}\}
+$$
+$$
+\color{#58C4DD}{dy'} = \frac{dy}{h}, \qquad \color{#58C4DD}{V'} = \frac{V}{V_{\max}}, \qquad \color{#58C4DD}{dx'} = \frac{dx}{w} \qquad \text{(Normalized)}
+$$
 
 * **$l = 1$:**
-  $$
-  \begin{aligned}
-  z^{(1)} &= \color{#58C4DD}{a^{(0)}}\color{#F4D03F}{W^{(1)}} + \color{#83C167}{b^{(1)}} \\
-  \color{#58C4DD}{a^{(1)}} &= \color{#9A72AC}{\text{ReLU}}(z^{(1)})
-  \end{aligned}
-  $$
+$$
+\begin{aligned}
+z^{(1)} &= \color{#58C4DD}{a^{(0)}}\color{#F4D03F}{W^{(1)}} + \color{#83C167}{b^{(1)}} \\
+\color{#58C4DD}{a^{(1)}} &= \color{#9A72AC}{\text{ReLU}}(z^{(1)})
+\end{aligned}
+$$
 
 * **$l = 2$:**
-  $$
-  \begin{aligned}
-  z^{(2)} &= \color{#58C4DD}{a^{(1)}}\color{#F4D03F}{W^{(2)}} + \color{#83C167}{b^{(2)}} \\
-  \color{#FC6255}{a^{(2)}} &= \color{#9A72AC}{\text{softmax}}(z^{(2)})
-  \end{aligned}
-  $$
+$$
+\begin{aligned}
+z^{(2)} &= \color{#58C4DD}{a^{(1)}}\color{#F4D03F}{W^{(2)}} + \color{#83C167}{b^{(2)}} \\
+\color{#FC6255}{a^{(2)}} &= \color{#9A72AC}{\text{softmax}}(z^{(2)})
+\end{aligned}
+$$
 
 > **Note:** Forward Pass is computed at every frame.
 
