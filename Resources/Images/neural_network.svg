@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc" style="display: block; margin: 0 auto; max-width: 100%; height: auto;">
+  <defs>
+    <style>
+      .bg { fill: none; }
+      .edge { fill: none; stroke: #F4D03F; stroke-width: 2.5; stroke-linecap: round; opacity: 0.55; }
+      .node-in { fill: #162630; stroke: #58C4DD; stroke-width: 3.2; }
+      .node-hid { fill: #162630; stroke: #58C4DD; stroke-width: 3.2; }
+      .node-out { fill: #2E181A; stroke: #FC6255; stroke-width: 3.2; }
+      .node-label { fill: #FFFFFF; font-family: "Times New Roman", Georgia, serif; font-size: 34px; text-anchor: middle; dominant-baseline: middle; }
+      .output-label { fill: #FFFFFF; font-family: "Times New Roman", Georgia, serif; font-size: 40px; text-anchor: middle; dominant-baseline: middle; }
+    </style>
+  </defs>
+  <rect class="bg" x="0" y="0" width="1200" height="900" rx="20" />
+  <g class="edge">
+    <path d="M 190,230 L 555,115" />
+    <path d="M 190,230 L 555,315" />
+    <path d="M 190,230 L 555,515" />
+    <path d="M 190,230 L 555,715" />
+    <path d="M 190,450 L 555,115" />
+    <path d="M 190,450 L 555,315" />
+    <path d="M 190,450 L 555,515" />
+    <path d="M 190,450 L 555,715" />
+    <path d="M 190,670 L 555,115" />
+    <path d="M 190,670 L 555,315" />
+    <path d="M 190,670 L 555,515" />
+    <path d="M 190,670 L 555,715" />
+  </g>
+  <g class="edge">
+    <path d="M 665,115 L 1000,340" />
+    <path d="M 665,115 L 1000,560" />
+    <path d="M 665,315 L 1000,340" />
+    <path d="M 665,315 L 1000,560" />
+    <path d="M 665,515 L 1000,340" />
+    <path d="M 665,515 L 1000,560" />
+    <path d="M 665,715 L 1000,340" />
+    <path d="M 665,715 L 1000,560" />
+  </g>
+  <g>
+    <circle class="node-in" cx="150" cy="230" r="52" />
+    <circle class="node-in" cx="150" cy="450" r="52" />
+    <circle class="node-in" cx="150" cy="670" r="52" />
+    <text class="node-label" x="150" y="230" font-style="italic">dy</text>
+    <text class="node-label" x="150" y="450" font-style="italic">V</text>
+    <text class="node-label" x="150" y="670" font-style="italic">dx</text>
+  </g>
+  <g>
+    <circle class="node-hid" cx="610" cy="115" r="55" />
+    <circle class="node-hid" cx="610" cy="315" r="55" />
+    <circle class="node-hid" cx="610" cy="515" r="55" />
+    <circle class="node-hid" cx="610" cy="715" r="55" />
+    <text class="node-label" x="610" y="115"><tspan font-style="italic">a</tspan><tspan baseline-shift="sub" font-size="20">1</tspan><tspan baseline-shift="super" font-size="20">(1)</tspan></text>
+    <text class="node-label" x="610" y="315"><tspan font-style="italic">a</tspan><tspan baseline-shift="sub" font-size="20">2</tspan><tspan baseline-shift="super" font-size="20">(1)</tspan></text>
+    <text class="node-label" x="610" y="515"><tspan font-style="italic">a</tspan><tspan baseline-shift="sub" font-size="20">3</tspan><tspan baseline-shift="super" font-size="20">(1)</tspan></text>
+    <text class="node-label" x="610" y="715"><tspan font-style="italic">a</tspan><tspan baseline-shift="sub" font-size="20">4</tspan><tspan baseline-shift="super" font-size="20">(1)</tspan></text>
+  </g>
+  <g>
+    <circle class="node-out" cx="1050" cy="340" r="58" />
+    <circle class="node-out" cx="1050" cy="560" r="58" />
+    <text class="output-label" x="1050" y="340">F</text>
+    <text class="output-label" x="1050" y="560">~F</text>
+  </g>
+</svg>
