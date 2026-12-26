@@ -93,6 +93,7 @@ And that should conclude the structure of the neural network. The next step is t
 
 ### 0. Initialization
 
+
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc" style="display: block; margin: 0 auto; max-width: 100%; height: auto;">
   <defs>
     <style>
@@ -166,11 +167,13 @@ $$
 $$
 
 Let **He initialization** standard deviation:
+
 $$
-\sigma = \sqrt{\frac{2.0}{|\color{#58C4DD}{n(a^{(l-1)})}|}}
+\sigma = \sqrt{\frac{2.0}{\lvert \textcolor{#58C4DD}{n(a^{(l-1)})} \rvert}}
 $$
 
 Random distribution of $\sigma$ with $\mu$ at $0.0$:
+
 $$
 \text{dist}(0.0, \sigma)
 $$
@@ -189,27 +192,31 @@ $$
 
 ### 1. Forward Pass
 
-* **$l = 0$ (Normalized Inputs):**
+**$l = 0$ (Normalized Inputs):**
+
 $$
-\color{#58C4DD}{a^{(0)}} = \{\color{#58C4DD}{dy'}, \color{#58C4DD}{V'}, \color{#58C4DD}{dx'}\}
-$$
-$$
-\color{#58C4DD}{dy'} = \frac{dy}{h}, \qquad \color{#58C4DD}{V'} = \frac{V}{V_{\max}}, \qquad \color{#58C4DD}{dx'} = \frac{dx}{w} \qquad \text{(Normalized)}
+\textcolor{#58C4DD}{a^{(0)}} = \lbrace \textcolor{#58C4DD}{dy'}, \textcolor{#58C4DD}{V'}, \textcolor{#58C4DD}{dx'} \rbrace
 $$
 
-* **$l = 1$:**
+$$
+\textcolor{#58C4DD}{dy'} = \frac{dy}{h}, \qquad \textcolor{#58C4DD}{V'} = \frac{V}{V_{\max}}, \qquad \textcolor{#58C4DD}{dx'} = \frac{dx}{w} \qquad \text{(Normalized)}
+$$
+
+**$l = 1$:**
+
 $$
 \begin{aligned}
-z^{(1)} &= \color{#58C4DD}{a^{(0)}}\color{#F4D03F}{W^{(1)}} + \color{#83C167}{b^{(1)}} \\
-\color{#58C4DD}{a^{(1)}} &= \color{#9A72AC}{\text{ReLU}}(z^{(1)})
+z^{(1)} &= \textcolor{#58C4DD}{a^{(0)}}\textcolor{#F4D03F}{W^{(1)}} + \textcolor{#83C167}{b^{(1)}} \\
+\textcolor{#58C4DD}{a^{(1)}} &= \textcolor{#9A72AC}{\text{ReLU}}(z^{(1)})
 \end{aligned}
 $$
 
-* **$l = 2$:**
+**$l = 2$:**
+
 $$
 \begin{aligned}
-z^{(2)} &= \color{#58C4DD}{a^{(1)}}\color{#F4D03F}{W^{(2)}} + \color{#83C167}{b^{(2)}} \\
-\color{#FC6255}{a^{(2)}} &= \color{#9A72AC}{\text{softmax}}(z^{(2)})
+z^{(2)} &= \textcolor{#58C4DD}{a^{(1)}}\textcolor{#F4D03F}{W^{(2)}} + \textcolor{#83C167}{b^{(2)}} \\
+\textcolor{#FC6255}{a^{(2)}} &= \textcolor{#9A72AC}{\text{softmax}}(z^{(2)})
 \end{aligned}
 $$
 
