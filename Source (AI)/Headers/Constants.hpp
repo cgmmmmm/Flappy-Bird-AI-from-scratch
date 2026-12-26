@@ -24,6 +24,18 @@ constexpr unsigned char BIRD_SPEED = 1;
 constexpr float FLAP_SPEED = -4;
 constexpr float GRAVITY = 0.25f;
 
+
 // ------------ AI CONSTANTS ------------
 
 constexpr unsigned short POPULATION_SIZE = 100;
+
+
+// ------------ PANEL CONSTANTS  ------------
+
+constexpr unsigned short PANEL_WIDTH = 180;
+constexpr float PANEL_PADDING = 10.0f;
+constexpr float LIST_START_Y = 106.0f;
+constexpr float LINE_HEIGHT = 16.0f;
+constexpr int MAX_VISIBLE_ROWS = 10;
+constexpr float GAME_WIDTH = 2.0f * SCREEN_WIDTH;
+constexpr float TOTAL_WIDTH = GAME_WIDTH + PANEL_WIDTH;

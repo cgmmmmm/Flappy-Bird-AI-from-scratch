@@ -3,6 +3,9 @@
 #include <chrono>
 #include <random>
 #include <vector>
+#include <sstream>
+#include <string>
+#include <iomanip>
 
 #include "Headers/Constants.hpp"
 #include "Headers/Pipes.hpp"
@@ -18,8 +21,8 @@ int main()
 
     sf::Event event; 
 
-    sf::RenderWindow window(sf::VideoMode(2 * SCREEN_RESIZE * SCREEN_WIDTH, SCREEN_RESIZE * SCREEN_HEIGHT), "Flappy Bird", sf::Style::Close);
-    window.setView(sf::View(sf::FloatRect(0, 0, 2 * SCREEN_WIDTH, SCREEN_HEIGHT)));
+    sf::RenderWindow window(sf::VideoMode(static_cast<unsigned int>(SCREEN_RESIZE * TOTAL_WIDTH), SCREEN_RESIZE * SCREEN_HEIGHT), "Flappy Bird", sf::Style::Close);
+    window.setView(sf::View(sf::FloatRect(0, 0, TOTAL_WIDTH, SCREEN_HEIGHT)));
     
     sf::Image sheet_image;
     sheet_image.loadFromFile("Resources/Images/Bird72x16.png");
@@ -42,12 +45,62 @@ int main()
 
     sf::Font font;
     font.loadFromFile("C:/Windows/Fonts/impact.ttf");
-    sf::Text score_text;
-    score_text.setFont(font);
-    score_text.setCharacterSize(20);
-    score_text.setFillColor(sf::Color::White);
-    score_text.setOutlineColor(sf::Color::Black);
-    score_text.setOutlineThickness(1.5f);
+
+    const float text_scale = 1.0f / static_cast<float>(SCREEN_RESIZE);
+    
+    sf::RectangleShape side_panel(sf::Vector2f(PANEL_WIDTH, SCREEN_HEIGHT));
+    side_panel.setPosition(GAME_WIDTH, 0.0f);
+    side_panel.setFillColor(sf::Color::Black);
+
+    sf::RectangleShape divider(sf::Vector2f(PANEL_WIDTH - 2.0f * PANEL_PADDING, 1.0f));
+    divider.setPosition(GAME_WIDTH + PANEL_PADDING, 80.0f);
+    divider.setFillColor(sf::Color::White);
+
+    sf::RectangleShape bottom_divider(sf::Vector2f(PANEL_WIDTH - 2.0f * PANEL_PADDING, 1.0f));
+    bottom_divider.setPosition(GAME_WIDTH + PANEL_PADDING, 286.0f);
+    bottom_divider.setFillColor(sf::Color::White);
+
+    sf::Text gen_text;
+    gen_text.setFont(font);
+    gen_text.setCharacterSize(32);
+    gen_text.setScale(text_scale, text_scale);
+    gen_text.setFillColor(sf::Color::White);
+    gen_text.setPosition(GAME_WIDTH + PANEL_PADDING, 10.0f);
+
+    sf::Text high_score_text;
+    high_score_text.setFont(font);
+    high_score_text.setCharacterSize(32);
+    high_score_text.setScale(text_scale, text_scale);
+    high_score_text.setFillColor(sf::Color::White);
+    high_score_text.setPosition(GAME_WIDTH + PANEL_PADDING, 32.0f);
+
+    sf::Text alive_text;
+    alive_text.setFont(font);
+    alive_text.setCharacterSize(32);
+    alive_text.setScale(text_scale, text_scale);
+    alive_text.setFillColor(sf::Color::White);
+    alive_text.setPosition(GAME_WIDTH + PANEL_PADDING, 54.0f);
+
+    sf::Text history_header;
+    history_header.setFont(font);
+    history_header.setCharacterSize(24);
+    history_header.setScale(text_scale, text_scale);
+    history_header.setFillColor(sf::Color::White);
+    history_header.setString("Generation Scores");
+    history_header.setPosition(GAME_WIDTH + PANEL_PADDING, 86.0f);
+
+    sf::Text history_text;
+    history_text.setFont(font);
+    history_text.setCharacterSize(24);
+    history_text.setScale(text_scale, text_scale);
+    history_text.setFillColor(sf::Color::White);
+
+    sf::Text sim_time_text;
+    sim_time_text.setFont(font);
+    sim_time_text.setCharacterSize(32);
+    sim_time_text.setScale(text_scale, text_scale);
+    sim_time_text.setFillColor(sf::Color::White);
+    sim_time_text.setPosition(GAME_WIDTH + PANEL_PADDING, 294.0f);
 
     sf::Texture bird_texture;
     bird_texture.loadFromFile("Resources/Images/Bird72x16.png");
@@ -64,6 +117,11 @@ int main()
     previous_time = std::chrono::steady_clock::now();
 
     unsigned int generation = 0;
+    unsigned long long highest_score = 0;
+    std::vector<unsigned long long> generation_scores = {0};
+    int scroll_offset = 0;
+    size_t alive_count = POPULATION_SIZE;
+    std::chrono::microseconds sim_time(0);
 
     while (window.isOpen())
     {
@@ -74,6 +132,7 @@ int main()
         while (FRAME_DURATION <= lag)
 		{
 			lag -= FRAME_DURATION;
+            sim_time += FRAME_DURATION;
             
             while (window.pollEvent(event))
             {
@@ -84,17 +143,44 @@ int main()
                         window.close();
                         break;
                     }
+                    case sf::Event::MouseWheelScrolled:
+                    {
+                        if (event.mouseWheelScroll.delta < 0)
+                        {
+                            scroll_offset++;
+                        }
+                        else if (event.mouseWheelScroll.delta > 0)
+                        {
+                            scroll_offset--;
+                        }
+                        int max_scroll = std::max(0, static_cast<int>(generation_scores.size()) - MAX_VISIBLE_ROWS);
+                        scroll_offset = std::clamp(scroll_offset, 0, max_scroll);
+                        break;
+                    }
                 }
             }
 
             bool all_dead = true;
+            alive_count = 0;
+            unsigned long long current_gen_score = 0;
             for (size_t i=0; i<POPULATION_SIZE; ++i)
             {
                 birds[i].update(pipes_manager.get_pipes());
+                if (birds[i].get_score() > current_gen_score)
+                {
+                    current_gen_score = birds[i].get_score();
+                }
                 if (!birds[i].get_dead())
                 {
                     all_dead = false;
+                    alive_count++;
                 }
+            }
+
+            generation_scores[generation] = current_gen_score;
+            if (current_gen_score > highest_score)
+            {
+                highest_score = current_gen_score;
             }
 
             if (!all_dead)
@@ -123,6 +209,8 @@ int main()
                 pipes_manager.reset();
 
                 generation++;
+                generation_scores.push_back(0);
+                alive_count = POPULATION_SIZE;
             }
         }
         
@@ -138,6 +226,35 @@ int main()
         }
 
         window.draw(ground_sprite);
+
+        window.draw(side_panel);
+        window.draw(divider);
+
+        gen_text.setString("Generation: " + std::to_string(generation));
+        high_score_text.setString("High Score: " + std::to_string(highest_score));
+        alive_text.setString("Alive: " + std::to_string(alive_count) + " / " + std::to_string(POPULATION_SIZE));
+        window.draw(gen_text);
+        window.draw(high_score_text);
+        window.draw(alive_text);
+        window.draw(history_header);
+
+        int max_scroll = std::max(0, static_cast<int>(generation_scores.size()) - MAX_VISIBLE_ROWS);
+        scroll_offset = std::clamp(scroll_offset, 0, max_scroll);
+
+        int start_gen = static_cast<int>(generation_scores.size()) - 1 - scroll_offset;
+        for (int row = 0; row < MAX_VISIBLE_ROWS && start_gen - row >= 0; ++row)
+        {
+            int g = start_gen - row;
+            history_text.setString("Gen " + std::to_string(g) + ": " + std::to_string(generation_scores[g]));
+            history_text.setPosition(GAME_WIDTH + PANEL_PADDING, LIST_START_Y + row * LINE_HEIGHT);
+            window.draw(history_text);
+        }
+
+        double sim_seconds = std::chrono::duration<double>(sim_time).count();
+        std::ostringstream time_stream;
+        time_stream << "Sim Time: " << std::fixed << std::setprecision(1) << sim_seconds << "s";
+        sim_time_text.setString(time_stream.str());
+        window.draw(sim_time_text);
 
         window.display();
     }
