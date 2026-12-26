@@ -21,7 +21,7 @@ int main()
 
     sf::Event event; 
 
-    sf::RenderWindow window(sf::VideoMode(static_cast<unsigned int>(SCREEN_RESIZE * TOTAL_WIDTH), SCREEN_RESIZE * SCREEN_HEIGHT), "Flappy Bird", sf::Style::Close);
+    sf::RenderWindow window(sf::VideoMode(static_cast<unsigned int>(SCREEN_RESIZE * TOTAL_WIDTH), SCREEN_RESIZE * SCREEN_HEIGHT), "Flappy Bird - AI", sf::Style::Close);
     window.setView(sf::View(sf::FloatRect(0, 0, TOTAL_WIDTH, SCREEN_HEIGHT)));
     
     sf::Image sheet_image;
@@ -66,6 +66,12 @@ int main()
     gen_text.setScale(text_scale, text_scale);
     gen_text.setFillColor(sf::Color::White);
     gen_text.setPosition(GAME_WIDTH + PANEL_PADDING, 10.0f);
+
+    sf::Text speed_text;
+    speed_text.setFont(font);
+    speed_text.setCharacterSize(32);
+    speed_text.setScale(text_scale, text_scale);
+    speed_text.setFillColor(sf::Color::White);
 
     sf::Text high_score_text;
     high_score_text.setFont(font);
@@ -123,94 +129,119 @@ int main()
     size_t alive_count = POPULATION_SIZE;
     std::chrono::microseconds sim_time(0);
 
+    constexpr std::array<int, 6> SPEED_MULTIPLIERS = {1, 2, 3, 5, 10, 50};
+    size_t speed_index = 0;
+
     while (window.isOpen())
-    {
+    {       
+        while (window.pollEvent(event))
+        {
+            switch (event.type)
+            {
+                case sf::Event::Closed:
+                {
+                    window.close();
+                    break;
+                }
+                case sf::Event::KeyPressed:
+                {
+                    if (event.key.code == sf::Keyboard::Up && speed_index + 1 < SPEED_MULTIPLIERS.size())
+                    {
+                        speed_index++;
+                    }
+                    else if (event.key.code == sf::Keyboard::Down && speed_index > 0)
+                    {
+                        speed_index--;
+                    }
+                    break;
+                }
+                case sf::Event::MouseWheelScrolled:
+                {
+                    if (event.mouseWheelScroll.delta < 0)
+                    {
+                        scroll_offset++;
+                    }
+                    else if (event.mouseWheelScroll.delta > 0)
+                    {
+                        scroll_offset--;
+                    }
+                    int max_scroll = std::max(0, static_cast<int>(generation_scores.size()) - MAX_VISIBLE_ROWS);
+                    scroll_offset = std::clamp(scroll_offset, 0, max_scroll);
+                    break;
+                }
+            }
+        }
+
         std::chrono::microseconds delta_time = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - previous_time);
         lag += delta_time;
         previous_time += delta_time;
 
+        if (lag > FRAME_DURATION * 4)
+        {
+            lag = FRAME_DURATION * 4;
+        }
+
         while (FRAME_DURATION <= lag)
-		{
-			lag -= FRAME_DURATION;
-            sim_time += FRAME_DURATION;
-            
-            while (window.pollEvent(event))
+        {
+            lag -= FRAME_DURATION;
+
+            const int steps = SPEED_MULTIPLIERS[speed_index];
+            for (int step = 0; step < steps; ++step)
             {
-                switch (event.type)
+                sim_time += FRAME_DURATION;
+
+                bool all_dead = true;
+                alive_count = 0;
+                unsigned long long current_gen_score = 0;
+                for (size_t i = 0; i < POPULATION_SIZE; ++i)
                 {
-                    case sf::Event::Closed:
+                    birds[i].update(pipes_manager.get_pipes());
+                    if (birds[i].get_score() > current_gen_score)
                     {
-                        window.close();
-                        break;
+                        current_gen_score = birds[i].get_score();
                     }
-                    case sf::Event::MouseWheelScrolled:
+                    if (!birds[i].get_dead())
                     {
-                        if (event.mouseWheelScroll.delta < 0)
-                        {
-                            scroll_offset++;
-                        }
-                        else if (event.mouseWheelScroll.delta > 0)
-                        {
-                            scroll_offset--;
-                        }
-                        int max_scroll = std::max(0, static_cast<int>(generation_scores.size()) - MAX_VISIBLE_ROWS);
-                        scroll_offset = std::clamp(scroll_offset, 0, max_scroll);
-                        break;
+                        all_dead = false;
+                        alive_count++;
                     }
                 }
-            }
 
-            bool all_dead = true;
-            alive_count = 0;
-            unsigned long long current_gen_score = 0;
-            for (size_t i=0; i<POPULATION_SIZE; ++i)
-            {
-                birds[i].update(pipes_manager.get_pipes());
-                if (birds[i].get_score() > current_gen_score)
+                generation_scores[generation] = current_gen_score;
+                if (current_gen_score > highest_score)
                 {
-                    current_gen_score = birds[i].get_score();
-                }
-                if (!birds[i].get_dead())
-                {
-                    all_dead = false;
-                    alive_count++;
-                }
-            }
-
-            generation_scores[generation] = current_gen_score;
-            if (current_gen_score > highest_score)
-            {
-                highest_score = current_gen_score;
-            }
-
-            if (!all_dead)
-            {
-                pipes_manager.update(random_engine);
-            }
-            else
-            {
-                std::sort(birds.begin(), birds.end(), [](const Bird& a, const Bird& b)
-                {
-                    return a.get_fitness() > b.get_fitness();
-                });
-                std::vector<Bird> top_5_birds(birds.begin(), birds.begin() + std::min<size_t>(5, birds.size()));
-
-                for (size_t i=5; i<birds.size(); ++i)
-                {
-                    birds[i].crossover(random_engine, top_5_birds);
-                    birds[i].mutate(random_engine, 0.15, 0.25); // chance and strength are hyper-parameters, i dont rlly know the "best" value for them, so mess around and find out
+                    highest_score = current_gen_score;
                 }
 
-                for (Bird& bird : birds)
+                if (!all_dead)
                 {
-                    bird.reset();
+                    pipes_manager.update(random_engine);
                 }
+                else
+                {
+                    std::sort(birds.begin(), birds.end(), [](const Bird& a, const Bird& b)
+                    {
+                        return a.get_fitness() > b.get_fitness();
+                    });
+                    std::vector<Bird> top_5_birds(birds.begin(), birds.begin() + std::min<size_t>(5, birds.size()));
 
-                pipes_manager.reset();
+                    for (size_t i = 5; i < birds.size(); ++i)
+                    {
+                        birds[i].crossover(random_engine, top_5_birds);
+                        birds[i].mutate(random_engine, 0.15, 0.25); // chance and strength are hyper-parameters, i dont rlly know the "best" value for them, so mess around and find out
+                    }
 
-                generation++;
-                generation_scores.push_back(0);
-                alive_count = POPULATION_SIZE;
+                    for (Bird& bird : birds)
+                    {
+                        bird.reset();
+                    }
+
+                    pipes_manager.reset();
+
+                    generation++;
+                    generation_scores.push_back(0);
+                    alive_count = POPULATION_SIZE;
+                }
             }
         }
         
@@ -229,6 +260,7 @@ int main()
 
         window.draw(side_panel);
         window.draw(divider);
+        window.draw(bottom_divider);
 
         gen_text.setString("Generation: " + std::to_string(generation));
         high_score_text.setString("High Score: " + std::to_string(highest_score));
@@ -237,6 +269,10 @@ int main()
         window.draw(high_score_text);
         window.draw(alive_text);
         window.draw(history_header);
+
+        speed_text.setString(std::to_string(SPEED_MULTIPLIERS[speed_index]) + "x");
+        speed_text.setPosition(TOTAL_WIDTH - PANEL_PADDING - speed_text.getGlobalBounds().width, 10.0f);
+        window.draw(speed_text);
 
         int max_scroll = std::max(0, static_cast<int>(generation_scores.size()) - MAX_VISIBLE_ROWS);
         scroll_offset = std::clamp(scroll_offset, 0, max_scroll);
